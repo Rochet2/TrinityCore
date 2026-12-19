@@ -80,7 +80,7 @@ jobs:
     - name: Dependencies
       if: steps.upstream.outputs.merge_needed == 'true'
       run: |
-        sudo apt-get update && sudo apt-get install -yq ccache clang-17 \
+        sudo apt-get update && sudo apt-get install -yq ccache clang-19 \
           libboost-dev libboost-filesystem-dev libboost-locale-dev \
           libboost-program-options-dev libboost-regex-dev libboost-thread-dev \
           libssl-dev libreadline-dev zlib1g-dev libbz2-dev
@@ -90,7 +90,7 @@ jobs:
       uses: actions/cache/restore@v5
       with:
         path: .ccache
-        key: ccache-master-${{ matrix.pch }}
+        key: ccache-master-clang19-${{ matrix.pch }}
 
     - name: Init ccache directory
       if: steps.upstream.outputs.merge_needed == 'true'
@@ -99,8 +99,8 @@ jobs:
     - name: Setup
       if: steps.upstream.outputs.merge_needed == 'true'
       env:
-        CC: /usr/bin/clang-17
-        CXX: /usr/bin/clang++-17
+        CC: /usr/bin/clang-19
+        CXX: /usr/bin/clang++-19
       run: |
         mkdir bin
         cd bin
@@ -139,14 +139,14 @@ jobs:
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
-        gh cache delete "ccache-master-${{ matrix.pch }}" --repo "${{ github.repository }}" || true
+        gh cache delete "ccache-master-clang19-${{ matrix.pch }}" --repo "${{ github.repository }}" || true
 
     - name: Save ccache
       if: success() && steps.upstream.outputs.merge_needed == 'true' && matrix.branch == 'master' && steps.ccache_has_data.outputs.has_data == 'true'
       uses: actions/cache/save@v5
       with:
         path: .ccache
-        key: ccache-master-${{ matrix.pch }}
+        key: ccache-master-clang19-${{ matrix.pch }}
 
     - name: Check executables
       if: steps.upstream.outputs.merge_needed == 'true'
