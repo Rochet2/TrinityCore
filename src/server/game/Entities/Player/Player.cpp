@@ -23213,6 +23213,10 @@ bool Player::ActivateTaxiPathTo(std::vector<uint32> const& nodes, Creature* npc 
     if (HasUnitFlag(UNIT_FLAG_REMOVE_CLIENT_CONTROL))
         return false;
 
+    if (SpellShapeshiftFormEntry const* shapeshift = sSpellShapeshiftFormStore.LookupEntry(GetShapeshiftForm()))
+        if (shapeshift->GetFlags().HasFlag(SpellShapeshiftFormFlags::StanceCancelsAtFlightmaster))
+            RemoveAurasByType(SPELL_AURA_MOD_SHAPESHIFT);
+
     // taximaster case
     if (npc)
     {
@@ -25903,10 +25907,14 @@ float Player::GetReputationPriceDiscount(Creature const* creature) const
 
 float Player::GetReputationPriceDiscount(FactionTemplateEntry const* factionTemplate) const
 {
-    if (!factionTemplate || !factionTemplate->Faction)
+    if (!factionTemplate)
         return 1.0f;
 
-    ReputationRank rank = GetReputationRank(factionTemplate->Faction);
+    FactionEntry const* faction = sFactionStore.LookupEntry(factionTemplate->Faction);
+    if (!faction || !GetReputationMgr().CanHaveReputation(faction))
+        return 1.0f;
+
+    ReputationRank rank = sChrRacesStore.AssertEntry(GetRace())->GetFlags().HasFlag(ChrRacesFlag::ExaltedWithAllVendors) ? REP_EXALTED : GetReputationMgr().GetRank(faction);
     if (rank <= REP_NEUTRAL)
         return 1.0f;
 
