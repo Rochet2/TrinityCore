@@ -458,6 +458,11 @@ namespace WorldPackets
         class TradeStatus;
     }
 
+    namespace Vehicle
+    {
+        class MoveSetVehicleRecIdAck;
+    }
+
     namespace Who
     {
         class WhoIsRequest;
@@ -936,6 +941,7 @@ class TC_GAME_API WorldSession
         void HandleMoveNotActiveMover(WorldPackets::Movement::MoveNotActiveMover& moveNotActiveMover);
         void HandleDismissControlledVehicle(WorldPacket& recvData);
         void HandleRequestVehicleExit(WorldPacket& recvData);
+        void HandleMoveSetVehicleRecAck(WorldPackets::Vehicle::MoveSetVehicleRecIdAck& setVehicleRecIdAck);
         void HandleChangeSeatsOnControlledVehicle(WorldPacket& recvData);
         void HandleMoveTimeSkippedOpcode(WorldPacket& recvData);
 
@@ -1307,7 +1313,7 @@ class TC_GAME_API WorldSession
         void HandleUITimeRequest(WorldPackets::Misc::UITimeRequest& recvData);
         void HandleReadyForAccountDataTimes(WorldPacket& recvData);
         void HandleQueryQuestsCompleted(WorldPackets::Quest::QueryQuestsCompleted& queryQuestsCompleted);
-        void HandleQuestPOIQuery(WorldPackets::Query::QuestPOIQuery& query);
+        void HandleQuestPOIQuery(WorldPackets::Query::QuestPOIQuery& questPoiQuery);
         void HandleEjectPassenger(WorldPacket& data);
         void HandleEnterPlayerVehicle(WorldPacket& data);
         void HandleUpdateProjectilePosition(WorldPacket& recvPacket);
