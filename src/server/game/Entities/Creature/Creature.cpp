@@ -1615,7 +1615,7 @@ bool Creature::CreateFromProto(ObjectGuid::LowType guidlow, uint32 entry, Creatu
     }
 
     if (vehId)
-        if (CreateVehicleKit(vehId, entry))
+        if (CreateVehicleKit(vehId, entry, true))
             UpdateDisplayPower();
 
     return true;
