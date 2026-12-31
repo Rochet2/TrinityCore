@@ -55,6 +55,43 @@ namespace WorldPackets
 
             EquipmentSetInfo::EquipmentSetData Set;
         };
+
+        class DeleteEquipmentSet final : public ClientPacket
+        {
+        public:
+            explicit DeleteEquipmentSet(WorldPacket&& packet) : ClientPacket(CMSG_DELETEEQUIPMENT_SET, std::move(packet)) { }
+
+            void Read() override;
+
+            uint64 ID = 0;
+        };
+
+        class UseEquipmentSet final : public ClientPacket
+        {
+        public:
+            explicit UseEquipmentSet(WorldPacket&& packet) : ClientPacket(CMSG_EQUIPMENT_SET_USE, std::move(packet)) { }
+
+            void Read() override;
+
+            struct EquipmentSetItem
+            {
+                ObjectGuid Item;
+                uint8 ContainerSlot     = 0;
+                uint8 Slot              = 0;
+            };
+
+            EquipmentSetItem Items[EQUIPMENT_SET_SLOTS];
+        };
+
+        class UseEquipmentSetResult final : public ServerPacket
+        {
+        public:
+            explicit UseEquipmentSetResult() : ServerPacket(SMSG_EQUIPMENT_SET_USE_RESULT, 1) { }
+
+            WorldPacket const* Write() override;
+
+            uint8 Reason = 0;
+        };
     }
 }
 
