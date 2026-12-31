@@ -265,6 +265,22 @@ WorldPacket const* WorldPackets::Quest::QuestGiverQuestListMessage::Write()
     return &_worldPacket;
 }
 
+WorldPacket const* WorldPackets::Quest::QuestUpdateComplete::Write()
+{
+    _worldPacket << int32(QuestID);
+
+    return &_worldPacket;
+}
+
+WorldPacket const* WorldPackets::Quest::QuestConfirmAcceptResponse::Write()
+{
+    _worldPacket << int32(QuestID);
+    _worldPacket << QuestTitle;
+    _worldPacket << InitiatedBy;
+
+    return &_worldPacket;
+}
+
 WorldPacket const* WorldPackets::Quest::QuestGiverOfferRewardMessage::Write()
 {
     _worldPacket << QuestGiverGUID;
