@@ -301,10 +301,32 @@ namespace WorldPackets
             WorldPacket const* Write() override;
 
             ObjectGuid QuestGiverGUID;
-            uint32 GreetEmoteDelay = 0;
-            uint32 GreetEmoteType = 0;
+            uint32 GreetEmoteDelay      = 0;
+            uint32 GreetEmoteType       = 0;
             std::vector<NPC::ClientGossipText> QuestDataText;
             std::string_view Greeting;
+        };
+
+        class QuestUpdateComplete final : public ServerPacket
+        {
+        public:
+            explicit QuestUpdateComplete() : ServerPacket(SMSG_QUESTUPDATE_COMPLETE, 4) { }
+
+            WorldPacket const* Write() override;
+
+            int32 QuestID = 0;
+        };
+
+        class QuestConfirmAcceptResponse final : public ServerPacket
+        {
+        public:
+            explicit QuestConfirmAcceptResponse() : ServerPacket(SMSG_QUEST_CONFIRM_ACCEPT, 21) { }
+
+            WorldPacket const* Write() override;
+
+            ObjectGuid InitiatedBy;
+            int32 QuestID = 0;
+            std::string QuestTitle;
         };
 
         class QuestGiverOfferRewardMessage final : public ServerPacket
