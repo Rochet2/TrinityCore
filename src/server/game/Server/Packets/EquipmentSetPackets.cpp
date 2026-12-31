@@ -59,3 +59,25 @@ void WorldPackets::EquipmentSet::SaveEquipmentSet::Read()
     for (uint8 i = 0; i < EQUIPMENT_SET_SLOTS; ++i)
         _worldPacket >> Set.Pieces[i].ReadAsPacked();
 }
+
+void WorldPackets::EquipmentSet::DeleteEquipmentSet::Read()
+{
+    _worldPacket.readPackGUID(ID);
+}
+
+void WorldPackets::EquipmentSet::UseEquipmentSet::Read()
+{
+    for (uint8 i = 0; i < EQUIPMENT_SET_SLOTS; ++i)
+    {
+        _worldPacket >> Items[i].Item.ReadAsPacked();
+        _worldPacket >> Items[i].ContainerSlot;
+        _worldPacket >> Items[i].Slot;
+    }
+}
+
+WorldPacket const* WorldPackets::EquipmentSet::UseEquipmentSetResult::Write()
+{
+    _worldPacket << uint8(Reason);
+
+    return &_worldPacket;
+}
