@@ -342,6 +342,46 @@ TEST_CASE("Coro::Start allows cancelling coroutines in progress", "[Coroutine][S
     REQUIRE(executor->WaitForReadyCoroutinesAndResume(3s) == false);
 }
 
+TEST_CASE("Coro::CoroutineExecutionContext cancellation caused by destroyed executor frees all coroutine frames", "[Coroutine][CoroutineExecutionContext]")
+{
+    // trivial test-only executor that is safe to destroy while ResumeReadyCoroutines is still executing
+    class SimpleExecutor : public Trinity::Coro::Executor
+    {
+    public:
+        void QueueCompletion(Trinity::Coro::CoroutineExecutionContext* context) override { Coro = context; }
+
+        void ResumeReadyCoroutines() { if (Trinity::Coro::CoroutineExecutionContext* coro = std::exchange(Coro, nullptr)) coro->Resume(); }
+
+        Trinity::Coro::CoroutineExecutionContext* Coro = nullptr;
+    };
+
+    Trinity::unique_trackable_ptr<SimpleExecutor> executor = Trinity::make_unique_trackable<SimpleExecutor>();
+
+    std::shared_ptr<bool> counter = std::make_shared<bool>();
+    std::array<std::size_t, 2> useCounts = { };
+
+    Trinity::Coro::Start(*executor, [&executor, counter, &useCounts]() -> Trinity::Coro::Awaitable<void>
+    {
+        useCounts[0] = counter.use_count();
+        co_await [](auto& executorPtr, std::array<std::size_t, 2>& useCounts, std::shared_ptr<bool> counter) -> Trinity::Coro::Awaitable<void>
+        {
+            useCounts[1] = counter.use_count();
+            executorPtr.reset();
+            co_return;
+        }(executor, useCounts, counter);
+        co_return;
+    });
+
+    TimePoint timeout = TimePoint::clock::now() + 3s;
+    while (executor && TimePoint::clock::now() < timeout)
+        executor->ResumeReadyCoroutines();
+
+    REQUIRE(executor == nullptr);
+    REQUIRE(useCounts[0] == 2);         // inside coroutine
+    REQUIRE(useCounts[1] == 3);         // inside nested coroutine
+    REQUIRE(counter.use_count() == 1);  // after coroutine destroyed
+}
+
 TEST_CASE_METHOD(CoroutineFixture, "Coro::SwitchToExecutor changes executor associated with coroutine", "[Coroutine][SwitchToExecutor]")
 {
     Trinity::unique_trackable_ptr<Trinity::Coro::MultiThreadedExecutor> otherExecutor = Trinity::make_unique_trackable<Trinity::Coro::MultiThreadedExecutor>();
